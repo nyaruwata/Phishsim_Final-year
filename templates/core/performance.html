@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+{% block title %}Performance — PhishSIM{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-1"><i class="bi bi-bar-chart me-2" style="color:#1a237e;"></i>Your Performance</h2>
+<p class="text-muted mb-4">Track your fraud detection improvement over time.</p>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2.5rem;font-weight:700;color:#1a237e;">{{ profile.pre_assessment_score|default:"—" }}{% if profile.pre_assessment_score is not None %}%{% endif %}</div>
+    <div class="text-muted small">Pre-Assessment</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2.5rem;font-weight:700;color:#2e7d32;">{{ profile.post_assessment_score|default:"—" }}{% if profile.post_assessment_score is not None %}%{% endif %}</div>
+    <div class="text-muted small">Post-Assessment</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2.5rem;font-weight:700;color:{% if improvement > 0 %}#2e7d32{% elif improvement < 0 %}#c62828{% else %}#555{% endif %};">
+      {% if improvement is not None %}{{ improvement|stringformat:"+d" }}%{% else %}—{% endif %}
+    </div>
+    <div class="text-muted small">Improvement</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2.5rem;font-weight:700;color:#e65100;">{{ accuracy }}%</div>
+    <div class="text-muted small">Simulation Accuracy</div>
+  </div></div>
+</div>
+
+{% if typology_stats %}
+<div class="card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Performance by Fraud Typology</h5>
+  {% for typology, stats in typology_stats.items %}
+  {% if stats.total > 0 %}
+  <div class="mb-3">
+    <div class="d-flex justify-content-between mb-1">
+      <span class="small fw-semibold">{{ typology }}</span>
+      <span class="small text-muted">{{ stats.correct }}/{{ stats.total }} correct ({{ stats.accuracy }}%)</span>
+    </div>
+    <div class="progress"><div class="progress-bar {% if stats.accuracy >= 70 %}bg-success{% elif stats.accuracy >= 40 %}bg-warning{% else %}bg-danger{% endif %}" style="width:{{ stats.accuracy }}%"></div></div>
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if logs %}
+<div class="card p-4">
+  <h5 class="fw-bold mb-3">Recent Activity</h5>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Scenario</th><th>Typology</th><th>Your Answer</th><th>Result</th><th>Points</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.scenario.title }}</td>
+          <td><span class="badge-typology">{{ log.scenario.typology.title }}</span></td>
+          <td>{% if log.user_answer %}Fraudulent{% else %}Legitimate{% endif %}</td>
+          <td>{% if log.is_correct %}<span class="badge bg-success">Correct</span>{% else %}<span class="badge bg-danger">Wrong</span>{% endif %}</td>
+          <td>{{ log.points_earned }}</td>
+          <td class="text-muted small">{{ log.timestamp|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

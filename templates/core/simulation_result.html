@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+{% block title %}Result — PhishSIM{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card p-4 text-center mb-4">
+      {% if log.is_correct %}
+      <i class="bi bi-check-circle-fill mb-3" style="font-size:3rem;color:#2e7d32;"></i>
+      <h3 class="fw-bold text-success">Correct! Well done.</h3>
+      <p class="text-muted">You earned <strong>{{ log.points_earned }} points</strong></p>
+      {% else %}
+      <i class="bi bi-x-circle-fill mb-3" style="font-size:3rem;color:#c62828;"></i>
+      <h3 class="fw-bold text-danger">Incorrect</h3>
+      <p class="text-muted">This scenario was <strong>{% if scenario.is_fraudulent %}FRAUDULENT{% else %}LEGITIMATE{% endif %}</strong></p>
+      {% endif %}
+    </div>
+
+    <div class="card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-lightbulb me-2" style="color:#f9a825;"></i>Explanation</h5>
+      <p>{{ scenario.explanation }}</p>
+    </div>
+
+    {% if scenario.is_fraudulent and indicators %}
+    <div class="card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-flag me-2" style="color:#e53935;"></i>Fraud Indicators in This Scenario</h5>
+      <ul class="list-unstyled mb-0">
+        {% for indicator in indicators %}
+        <li class="mb-2"><i class="bi bi-exclamation-circle-fill me-2" style="color:#e53935;"></i>{{ indicator }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="d-flex gap-3">
+      <a href="{% url 'simulation_list' %}" class="btn btn-primary flex-fill">More Simulations</a>
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary flex-fill">Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

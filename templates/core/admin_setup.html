@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Setup — PhishSIM{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h3 class="mb-1"><i class="bi bi-shield-lock text-primary me-2"></i>Admin Account Setup</h3>
+      <p class="text-muted mb-4">Send a password-set invitation to the designated administrator email.</p>
+
+      {% if admin_exists %}
+      <div class="alert alert-success">
+        <i class="bi bi-check-circle me-2"></i>Admin account for <strong>{{ admin_email }}</strong> is already active.
+      </div>
+      {% else %}
+      <div class="card bg-light border-0 p-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <i class="bi bi-envelope-at fs-3 text-primary"></i>
+          <div>
+            <div class="fw-bold">Admin Email</div>
+            <div class="text-muted">{{ admin_email }}</div>
+          </div>
+        </div>
+      </div>
+
+      {% if sent %}
+      <div class="alert alert-success">
+        <i class="bi bi-check-circle me-2"></i>
+        Invitation sent! The admin will receive a link to set their password.<br>
+        <small class="text-muted">If email is not configured, use this direct link:<br>
+        <a href="{{ set_password_url }}">{{ set_password_url }}</a></small>
+      </div>
+      {% endif %}
+
+      {% if error %}
+      <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Email sending failed:</strong> {{ error }}<br>
+        <small>Email may not be configured. You can still use the direct link below if it appeared, or configure SMTP in settings.py.</small>
+      </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary w-100 py-2">
+          <i class="bi bi-send me-2"></i>
+          {% if pending %}Resend{% else %}Send{% endif %} Admin Invitation to {{ admin_email }}
+        </button>
+      </form>
+
+      <hr>
+      <p class="small text-muted mt-2">
+        <i class="bi bi-info-circle me-1"></i>
+        The invitation link is valid for <strong>48 hours</strong>. 
+        To configure email sending, set <code>PHISHSIM_EMAIL_USER</code> and <code>PHISHSIM_EMAIL_PASSWORD</code> environment variables, or edit <code>settings.py</code>.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

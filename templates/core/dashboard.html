@@ -1,0 +1,86 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard — PhishSIM{% endblock %}
+{% block content %}
+<div class="row mb-4 align-items-center">
+  <div class="col">
+    <h2 class="fw-bold mb-0">Welcome back, {{ user.username }} 👋</h2>
+    <p class="text-muted">Your PhishSIM training overview.</p>
+  </div>
+  <div class="col-auto d-flex gap-2">
+    {% if profile.post_assessment_completed %}
+      <a href="{% url 'certificate' %}" class="btn btn-warning"><i class="bi bi-award me-2"></i>View Certificate</a>
+    {% elif profile.pre_assessment_completed %}
+      <a href="{% url 'post_assessment' %}" class="btn btn-warning"><i class="bi bi-clipboard-check me-2"></i>Take Post-Assessment</a>
+    {% endif %}
+    {% if user.is_staff %}
+      <a href="{% url 'admin_analytics' %}" class="btn btn-outline-primary"><i class="bi bi-speedometer2 me-2"></i>Analytics</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Progress banner -->
+{% if not profile.pre_assessment_completed %}
+<div class="alert alert-info d-flex align-items-center mb-4">
+  <i class="bi bi-info-circle-fill me-3" style="font-size:1.5rem;"></i>
+  <div>
+    <strong>Start Here:</strong> Complete your pre-assessment to establish your baseline fraud detection score.
+    <a href="{% url 'pre_assessment' %}" class="btn btn-primary btn-sm ms-3">Start Pre-Assessment</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2rem;font-weight:700;color:#1a237e;">{{ profile.pre_assessment_score|default:"—" }}{% if profile.pre_assessment_score is not None %}%{% endif %}</div>
+    <div class="text-muted small mt-1">Pre-Assessment</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2rem;font-weight:700;color:#2e7d32;">{{ profile.post_assessment_score|default:"—" }}{% if profile.post_assessment_score is not None %}%{% endif %}</div>
+    <div class="text-muted small mt-1">Post-Assessment</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2rem;font-weight:700;color:#e65100;">{{ profile.total_simulation_score }}</div>
+    <div class="text-muted small mt-1">Simulation Points</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2rem;font-weight:700;color:#6a1b9a;">{{ completed_modules }}/{{ total_modules }}</div>
+    <div class="text-muted small mt-1">Modules Done</div>
+  </div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6"><div class="card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-book me-2" style="color:#1a237e;"></i>Module Progress</h5>
+    <div class="d-flex justify-content-between small text-muted mb-1"><span>{{ completed_modules }} of {{ total_modules }} completed</span><span>{{ module_pct }}%</span></div>
+    <div class="progress mb-3"><div class="progress-bar bg-primary" style="width:{{ module_pct }}%"></div></div>
+    <a href="{% url 'module_list' %}" class="btn btn-outline-primary btn-sm">View All Modules <i class="bi bi-arrow-right ms-1"></i></a>
+  </div></div>
+  <div class="col-md-6"><div class="card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-bug me-2" style="color:#e53935;"></i>Simulation Progress</h5>
+    <div class="d-flex justify-content-between small text-muted mb-1"><span>{{ completed_scenarios }} of {{ total_scenarios }} attempted</span><span>{{ scenario_pct }}%</span></div>
+    <div class="progress mb-3"><div class="progress-bar bg-danger" style="width:{{ scenario_pct }}%"></div></div>
+    <a href="{% url 'simulation_list' %}" class="btn btn-outline-danger btn-sm">View Simulations <i class="bi bi-arrow-right ms-1"></i></a>
+  </div></div>
+</div>
+
+{% if recent_logs %}
+<div class="card p-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>Recent Simulation Activity</h5>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+      <thead><tr><th>Scenario</th><th>Result</th><th>Points</th><th>When</th></tr></thead>
+      <tbody>
+        {% for log in recent_logs %}
+        <tr>
+          <td>{{ log.scenario.title }}</td>
+          <td>{% if log.is_correct %}<span class="badge bg-success">Correct</span>{% else %}<span class="badge bg-danger">Incorrect</span>{% endif %}</td>
+          <td>{{ log.points_earned }}</td>
+          <td class="text-muted small">{{ log.timestamp|date:"M d, H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

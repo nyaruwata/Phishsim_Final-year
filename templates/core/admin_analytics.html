@@ -1,0 +1,121 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Analytics — PhishSIM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-2" style="color:#1a237e;"></i>Admin Analytics</h2>
+    <p class="text-muted mb-0">Platform-wide performance overview</p>
+  </div>
+  <a href="/admin/" class="btn btn-outline-primary btn-sm"><i class="bi bi-gear me-2"></i>Django Admin</a>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2.5rem;font-weight:700;color:#1a237e;">{{ total_users }}</div>
+    <div class="text-muted small mt-1"><i class="bi bi-people me-1"></i>Registered Users</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2.5rem;font-weight:700;color:#2e7d32;">{{ completed_assessments }}</div>
+    <div class="text-muted small mt-1"><i class="bi bi-clipboard-check me-1"></i>Assessments Completed</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2.5rem;font-weight:700;color:#e65100;">{{ total_simulations }}</div>
+    <div class="text-muted small mt-1"><i class="bi bi-bug me-1"></i>Simulation Attempts</div>
+  </div></div>
+  <div class="col-md-3"><div class="card p-4 text-center">
+    <div style="font-size:2.5rem;font-weight:700;color:#6a1b9a;">{{ avg_improvement }}%</div>
+    <div class="text-muted small mt-1"><i class="bi bi-graph-up me-1"></i>Avg Score Improvement</div>
+  </div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Accuracy by typology -->
+  <div class="col-md-6"><div class="card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart me-2" style="color:#1a237e;"></i>Detection Accuracy by Typology</h5>
+    {% for t in typology_accuracy %}
+    <div class="mb-3">
+      <div class="d-flex justify-content-between mb-1">
+        <span class="small fw-semibold">{{ t.name }}</span>
+        <span class="small text-muted">{{ t.accuracy }}% ({{ t.correct }}/{{ t.total }})</span>
+      </div>
+      <div class="progress">
+        <div class="progress-bar {% if t.accuracy >= 70 %}bg-success{% elif t.accuracy >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+             style="width:{{ t.accuracy }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div></div>
+
+  <!-- Assessment improvement distribution -->
+  <div class="col-md-6"><div class="card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-people me-2" style="color:#1a237e;"></i>User Assessment Overview</h5>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>User</th><th>Pre</th><th>Post</th><th>Change</th><th>Sim Points</th></tr></thead>
+        <tbody>
+          {% for u in user_stats %}
+          <tr>
+            <td><strong>{{ u.username }}</strong></td>
+            <td>{{ u.pre|default:"—" }}{% if u.pre %}%{% endif %}</td>
+            <td>{{ u.post|default:"—" }}{% if u.post %}%{% endif %}</td>
+            <td>
+              {% if u.change is not None %}
+              <span class="badge {% if u.change > 0 %}bg-success{% elif u.change < 0 %}bg-danger{% else %}bg-secondary{% endif %}">
+                {{ u.change|stringformat:"+d" }}%
+              </span>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ u.sim_points }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+</div>
+
+<!-- Recent activity + scenario difficulty stats -->
+<div class="row g-4">
+  <div class="col-md-6"><div class="card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-puzzle me-2" style="color:#e53935;"></i>Scenario Performance</h5>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Scenario</th><th>Attempts</th><th>Accuracy</th><th>Difficulty</th></tr></thead>
+        <tbody>
+          {% for s in scenario_stats %}
+          <tr>
+            <td class="small">{{ s.title|truncatechars:30 }}</td>
+            <td>{{ s.attempts }}</td>
+            <td>
+              <span class="badge {% if s.accuracy >= 70 %}bg-success{% elif s.accuracy >= 40 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ s.accuracy }}%
+              </span>
+            </td>
+            <td><span class="small text-muted">{{ s.difficulty }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+
+  <div class="col-md-6"><div class="card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>Recent Platform Activity</h5>
+    <div style="max-height:300px;overflow-y:auto;">
+      {% for log in recent_activity %}
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <div>
+          <span class="fw-semibold small">{{ log.user.username }}</span>
+          <span class="text-muted small ms-2">{{ log.scenario.title|truncatechars:25 }}</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          {% if log.is_correct %}<span class="badge bg-success">✓</span>{% else %}<span class="badge bg-danger">✗</span>{% endif %}
+          <span class="text-muted" style="font-size:0.75rem;">{{ log.timestamp|date:"M d H:i" }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div></div>
+</div>
+{% endblock %}

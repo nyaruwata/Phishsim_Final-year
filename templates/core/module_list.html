@@ -1,0 +1,30 @@
+{% extends 'core/base.html' %}
+{% block title %}Educational Modules — PhishSIM{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-1"><i class="bi bi-book me-2" style="color:#1a237e;"></i>Educational Modules</h2>
+<p class="text-muted mb-4">Learn about fraud typologies before testing your skills in simulations.</p>
+{% for typology in typologies %}
+<div class="card mb-4 p-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-{{ typology.icon }} me-2" style="color:#1a237e;"></i>{{ typology.title }}</h5>
+  <p class="text-muted small mb-3">{{ typology.description }}</p>
+  <div class="row g-3">
+    {% for module in typology.modules.all %}
+    <div class="col-md-6">
+      <div class="card p-3 h-100" style="border:1px solid #e0e0e0;">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h6 class="fw-semibold mb-0">{{ module.title }}</h6>
+          {% if module.id in completed_ids %}<span class="badge bg-success"><i class="bi bi-check2"></i> Done</span>{% endif %}
+        </div>
+        <p class="text-muted small mb-3">{{ module.content|truncatewords:20 }}</p>
+        <a href="{% url 'module_detail' module.pk %}" class="btn btn-outline-primary btn-sm mt-auto">
+          {% if module.id in completed_ids %}Review{% else %}Start{% endif %} <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted small">No modules yet for this typology.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

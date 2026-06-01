@@ -1,0 +1,30 @@
+{% extends 'core/base.html' %}
+{% block title %}Simulations — PhishSIM{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-1"><i class="bi bi-bug me-2" style="color:#e53935;"></i>Simulation Scenarios</h2>
+<p class="text-muted mb-4">Test your fraud detection skills with realistic scenarios.</p>
+{% for typology in typologies %}
+<div class="card mb-4 p-4">
+  <h5 class="fw-bold mb-3">{{ typology.title }}</h5>
+  <div class="row g-3">
+    {% for scenario in typology.scenarios.all %}
+    <div class="col-md-4">
+      <div class="card p-3 h-100" style="border:1px solid #fce4e4;">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge {% if scenario.difficulty == 'easy' %}bg-success{% elif scenario.difficulty == 'medium' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ scenario.difficulty|capfirst }}</span>
+          {% if scenario.id in attempted_ids %}<i class="bi bi-check-circle-fill text-success"></i>{% endif %}
+        </div>
+        <h6 class="fw-semibold mb-1">{{ scenario.title }}</h6>
+        <p class="text-muted small mb-2">{{ scenario.points }} points</p>
+        <a href="{% url 'simulation_scenario' scenario.pk %}" class="btn btn-outline-danger btn-sm mt-auto">
+          {% if scenario.id in attempted_ids %}Retry{% else %}Start{% endif %} <i class="bi bi-play-fill ms-1"></i>
+        </a>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted small">No scenarios yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

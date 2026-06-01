@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+{% block title %}Certificate — PhishSIM{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="text-center mb-3">
+      <button onclick="window.print()" class="btn btn-primary me-2"><i class="bi bi-printer me-2"></i>Print Certificate</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Certificate -->
+    <div id="certificate" class="card p-5 text-center" style="border:4px double #1a237e;background:linear-gradient(135deg,#fafbff 0%,#f0f4ff 100%);">
+      <div class="mb-3">
+        <i class="bi bi-shield-fill-check" style="font-size:3rem;color:#1a237e;"></i>
+      </div>
+      <p class="text-muted mb-1" style="letter-spacing:3px;font-size:0.8rem;text-transform:uppercase;">Catholic University of Zimbabwe</p>
+      <h1 class="fw-bold mb-1" style="color:#1a237e;font-size:2.2rem;">Phish<span style="color:#e53935;">SIM</span></h1>
+      <p class="text-muted mb-4" style="letter-spacing:2px;font-size:0.85rem;">CERTIFICATE OF COMPLETION</p>
+      <div style="border-top:2px solid #c5cae9;border-bottom:2px solid #c5cae9;padding:20px 0;margin:0 40px 30px;">
+        <p class="mb-1 text-muted small">This is to certify that</p>
+        <h2 class="fw-bold mb-1" style="color:#1a237e;">{{ user.get_full_name|default:user.username }}</h2>
+        <p class="text-muted small mb-0">has successfully completed the</p>
+        <h4 class="fw-semibold mb-0" style="color:#333;">Phishing Awareness &amp; Fraud Detection Training</h4>
+      </div>
+      <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+          <div class="row text-center">
+            <div class="col-4">
+              <div style="font-size:1.5rem;font-weight:700;color:#1a237e;">{{ profile.pre_assessment_score }}%</div>
+              <div class="text-muted" style="font-size:0.75rem;">Pre-Assessment</div>
+            </div>
+            <div class="col-4">
+              <div style="font-size:1.5rem;font-weight:700;color:#2e7d32;">{{ profile.post_assessment_score }}%</div>
+              <div class="text-muted" style="font-size:0.75rem;">Post-Assessment</div>
+            </div>
+            <div class="col-4">
+              <div style="font-size:1.5rem;font-weight:700;color:{% if improvement > 0 %}#2e7d32{% else %}#555{% endif %};">{{ improvement|stringformat:"+d" }}%</div>
+              <div class="text-muted" style="font-size:0.75rem;">Improvement</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="row">
+            <div class="col-6 text-center">
+              <div style="border-top:1px solid #999;padding-top:8px;margin-top:30px;">
+                <p class="mb-0 small fw-semibold">{{ date }}</p>
+                <p class="text-muted mb-0" style="font-size:0.75rem;">Date of Completion</p>
+              </div>
+            </div>
+            <div class="col-6 text-center">
+              <div style="border-top:1px solid #999;padding-top:8px;margin-top:30px;">
+                <p class="mb-0 small fw-semibold">PhishSIM Platform</p>
+                <p class="text-muted mb-0" style="font-size:0.75rem;">Certification Authority</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@media print {
+  nav, footer, .btn, .text-center > .mb-3:first-child { display: none !important; }
+  #certificate { box-shadow: none; border: 4px double #1a237e !important; }
+  .container-fluid { padding: 0 !important; }
+}
+</style>
+{% endblock %}

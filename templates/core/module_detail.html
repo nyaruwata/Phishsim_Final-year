@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ module.title }} — PhishSIM{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <a href="{% url 'module_list' %}" class="btn btn-sm btn-outline-secondary mb-3"><i class="bi bi-arrow-left me-1"></i>Back to Modules</a>
+    <div class="card p-4">
+      <span class="badge-typology mb-2 d-inline-block">{{ module.typology.title }}</span>
+      <h3 class="fw-bold mb-3">{{ module.title }}</h3>
+      <div class="module-content" style="line-height:1.8;">{{ module.content|linebreaks }}</div>
+      {% if not progress.completed %}
+      <form method="post" class="mt-4">{% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-lg w-100">Mark as Complete <i class="bi bi-check2-circle ms-2"></i></button>
+      </form>
+      {% else %}
+      <div class="alert alert-success mt-4"><i class="bi bi-check-circle-fill me-2"></i>You have completed this module.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
